@@ -1,13 +1,23 @@
-import React from 'react';
+import React, {useEffect} from 'react';
 import Hero from "./Hero.jsx";
 import Friends from "./Friends.jsx";
 import FarGalaxy from "./FarGalaxy.jsx";
+import {useParams} from "react-router";
 
-const Home = () => {
+const Home = ({hero, setHero}) => {
+    const {heroId} = useParams();
+    useEffect(() => {
+        if (heroId) {
+            setHero(heroId);
+        }else{
+        setHero("luke")
+        }
+    }, [heroId]);
+
     return (
         <main className="clearfix">
-            <Hero/>
-            <Friends/>
+            <Hero heroId={hero}/>
+            <Friends hero={hero}/>
             <FarGalaxy/>
         </main>
     );

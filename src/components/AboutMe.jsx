@@ -1,17 +1,25 @@
 import React, {useEffect, useState} from 'react';
-import {base_url, period} from "../utils/constants.jsx";
+import { period} from "../utils/constants.js";
+import {useParams} from "react-router";
+import {characters} from "../utils/characters.js";
 
 const AboutMe = () => {
+    const {heroId} = useParams();
+    const resolvedHeroId = characters[heroId] ? heroId : 'luke';
     const [hero, setHero] = useState({});
 
-
     useEffect(() => {
-        const heroStorage = JSON.parse(localStorage.getItem("luke"));
+        const storageKey = `about-${resolvedHeroId}`;
+
+        const url = characters[resolvedHeroId].url;
+        const heroStorage = JSON.parse(localStorage.getItem(storageKey));
+
+
 
         if(heroStorage && (Date.now() - heroStorage.time <period)){
             setHero(heroStorage.payload)
         }else {
-            fetch(`${base_url}/v1/peoples/1`)
+            fetch(url)
                 .then(response => response.json())
                 .then(data => {
                     setHero(data)
@@ -19,10 +27,10 @@ const AboutMe = () => {
                         payload: data,
                         time: Date.now()
                     }
-                    localStorage.setItem("luke", JSON.stringify(info));
+                    localStorage.setItem(storageKey, JSON.stringify(info));
                 })
         }
-    }, [])
+    }, [resolvedHeroId])
 
 
     return (<div>
@@ -57,7 +65,7 @@ export default AboutMe;
 
 
 // import React, {useEffect, useState} from 'react';
-// import {friends,base_url} from "../utils/constants.jsx";
+// import {friends,base_url} from "../utils/constants.js";
 // const luke = heroes.find(h => h.name === "Luke Skywalker");
 // const DAY = 1000 * 60 * 60 * 24; // 24 hours in milliseconds
 // const AboutMe = () => {
